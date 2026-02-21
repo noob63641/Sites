@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio Matemático Final</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(135deg,#141e30,#243b55);
+    text-align:center;
+    color:white;
+    margin:0;
+}
+.container{
+    max-width:500px;
+    margin:30px auto;
+    padding:20px;
+    background:rgba(0,0,0,0.3);
+    border-radius:15px;
+}
+button{
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+}
+input{
+    padding:10px;
+    font-size:18px;
+    width:120px;
+    text-align:center;
+    border-radius:8px;
+    border:none;
+}
+.timer{color:yellow;font-size:20px;}
+@media(max-width:600px){
+button{width:90%;}
+input{width:80%;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🔥 Desafio Matemático</h1>
+
+<!-- OPERAÇÃO -->
+<div id="menuOperacao">
+<h2>Escolha a Operação</h2>
+<button onclick="escolherOperacao('+')">➕ Adição</button>
+<button onclick="escolherOperacao('-')">➖ Subtração</button>
+<button onclick="escolherOperacao('*')">✖ Multiplicação</button>
+<button onclick="escolherOperacao('/')">➗ Divisão</button>
+</div>
+
+<!-- MODO -->
+<div id="menuModo" style="display:none;">
+<h2>Escolha o Modo</h2>
+
+<h3>Intervalo</h3>
+<button onclick="escolherIntervalo(5)">1 a 5</button>
+<button onclick="escolherIntervalo(7)">1 a 7</button>
+<button onclick="escolherIntervalo(10)">1 a 10</button>
+
+<h3>Tabuada (Número Fixo)</h3>
+<div id="botoesTabuada"></div>
+</div>
+
+<!-- JOGO -->
+<div id="jogo" style="display:none;">
+
+<div class="timer">
+⏳ Tempo: <span id="tempo">20</span>s
+</div>
+
+<h2 id="pergunta"></h2>
+
+<input type="number" id="resposta">
+<br><br>
+<button onclick="verificarResposta()">Responder</button>
+
+<p>
+📊 Pergunta: <span id="pergAtual">1</span>/40<br>
+❌ Erros: <span id="erros">0</span>/20
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+let operador;
+let modoTipo="intervalo";
+let numeroFixo=null;
+let limite;
+let numero1,numero2;
+let respostaCorreta;
+let tempo=20;
+let intervaloTimer;
+let perguntaAtual=1;
+let erros=0;
+
+function escolherOperacao(op){
+operador=op;
+document.getElementById("menuOperacao").style.display="none";
+document.getElementById("menuModo").style.display="block";
+criarTabuada();
+}
+
+function criarTabuada(){
+let div=document.getElementById("botoesTabuada");
+div.innerHTML="";
+for(let i=2;i<=9;i++){
+div.innerHTML+=`<button onclick="escolherTabuada(${i})">${i}</button>`;
+}
+}
+
+function escolherIntervalo(lim){
+modoTipo="intervalo";
+limite=lim;
+iniciarJogo();
+}
+
+function escolherTabuada(num){
+modoTipo="fixo";
+numeroFixo=num;
+limite=10;
+iniciarJogo();
+}
+
+function iniciarJogo(){
+perguntaAtual=1;
+erros=0;
+document.getElementById("menuModo").style.display="none";
+document.getElementById("jogo").style.display="block";
+document.getElementById("erros").innerText=erros;
+document.getElementById("pergAtual").innerText=perguntaAtual;
+gerarPergunta();
+iniciarTimer();
+}
+
+function gerarPergunta(){
+
+if(modoTipo==="fixo"){
+numero1=numeroFixo;
+numero2=Math.floor(Math.random()*limite)+1;
+}else{
+numero1=Math.floor(Math.random()*limite)+1;
+numero2=Math.floor(Math.random()*limite)+1;
+}
+
+if(operador==="/"){
+numero2=Math.floor(Math.random()*limite)+1;
+let resultado=Math.floor(Math.random()*limite)+1;
+numero1=numero2*resultado;
+respostaCorreta=resultado;
+}else{
+switch(operador){
+case "+": respostaCorreta=numero1+numero2; break;
+case "-": respostaCorreta=numero1-numero2; break;
+case "*": respostaCorreta=numero1*numero2; break;
+}
+}
+
+let simbolo=operador;
+if(operador==="*") simbolo="x";
+if(operador==="/") simbolo="÷";
+
+document.getElementById("pergunta").innerText=
+numero1+" "+simbolo+" "+numero2+" = ?";
+
+document.getElementById("resposta").value="";
+document.getElementById("resposta").focus();
+}
+
+function verificarResposta(){
+let resp=Number(document.getElementById("resposta").value);
+if(resp!==respostaCorreta){
+erros++;
+document.getElementById("erros").innerText=erros;
+}
+proximaPergunta();
+}
+
+function proximaPergunta(){
+clearInterval(intervaloTimer);
+
+if(erros>=20){
+alert("💀 Você perdeu!");
+voltarInicio();
+return;
+}
+
+if(perguntaAtual>=40){
+alert("🏆 Você venceu!");
+voltarInicio();
+return;
+}
+
+perguntaAtual++;
+document.getElementById("pergAtual").innerText=perguntaAtual;
+gerarPergunta();
+iniciarTimer();
+}
+
+function iniciarTimer(){
+tempo=20;
+document.getElementById("tempo").innerText=tempo;
+
+intervaloTimer=setInterval(()=>{
+tempo--;
+document.getElementById("tempo").innerText=tempo;
+
+if(tempo<=0){
+erros++;
+document.getElementById("erros").innerText=erros;
+proximaPergunta();
+}
+},1000);
+}
+
+function voltarInicio(){
+clearInterval(intervaloTimer);
+document.getElementById("jogo").style.display="none";
+document.getElementById("menuOperacao").style.display="block";
+}
+
+document.getElementById("resposta").addEventListener("keypress",function(e){
+if(e.key==="Enter") verificarResposta();
+});
+
+</script>
+
+</body>
+</html>
